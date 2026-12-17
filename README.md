@@ -1,90 +1,98 @@
-# Eslint and Prettier Custom Config
+# ESLint and Prettier Custom Config
 
 ![](https://img.shields.io/npm/v/@braisc/eslint-config?logo=npm&style=flat-square)
 ![](https://img.shields.io/npm/dependency-version/@braisc/eslint-config/peer/eslint?style=flat-square)
-![](https://img.shields.io/bundlephobia/min/@braisc/eslint-config?label=size&logo=npm&style=flat-square)
 ![](https://img.shields.io/npm/dw/@braisc/eslint-config?logo=npm&style=flat-square)
 ![](https://img.shields.io/github/last-commit/braisc/eslint-config?logo=github&style=flat-square)
 
-These are my settings for ESLint and Prettier with some minor modifications over the ones from [Wes Bos](https://github.com/wesbos/eslint-config-wesbos)
+My shared ESLint flat config for JavaScript, TypeScript and React projects, plus a Prettier config.
 
-## Installing (in your project folder)
+It builds on the official recommended configs (`@eslint/js`, `typescript-eslint`, `eslint-plugin-react`, `eslint-plugin-jsx-a11y`, `eslint-plugin-import-x`, `eslint-plugin-react-hooks`) and adds a hand-picked set of rules originally taken from the Airbnb style guide. Formatting is left entirely to Prettier.
 
-1. You need a `package.json` file, so run this command if you dont have it:
+It also lints:
 
+- Jest/Vitest test files (`*.test.*`, `*.spec.*`, `__tests__/`) with `eslint-plugin-jest`.
+- MDX files with `eslint-plugin-mdx`.
+- Inline scripts in HTML files with `eslint-plugin-html`.
+
+## Requirements
+
+- Node.js `^20.19.0 || ^22.13.0 || >=24`
+- ESLint 10
+- Prettier 3
+- TypeScript `>=4.8.4 <6.1.0` (optional, only for TypeScript projects)
+
+## Installing
+
+```sh
+npm install --save-dev eslint prettier @braisc/eslint-config
 ```
-npm init
+
+Create an `eslint.config.js` (or `eslint.config.mjs` if your project is not `"type": "module"`) in the root of your project:
+
+```js
+import braisc from '@braisc/eslint-config';
+
+export default braisc;
 ```
 
-2. Install everything needed for it to run:
+To add your own rules or ignores, use `defineConfig`:
 
-```
-npx install-peerdeps --dev @braisc/eslint-config
+```js
+import braisc from '@braisc/eslint-config';
+import { defineConfig, globalIgnores } from 'eslint/config';
+
+export default defineConfig([
+  globalIgnores(['dist/']),
+  braisc,
+  {
+    rules: {
+      'no-console': 'warn',
+    },
+  },
+]);
 ```
 
-3. Create an `.eslintrc.json` file in the root of your project's directory with this content:
+To use the Prettier config, add this to your `package.json`:
 
 ```json
-{
-  "extends": ["@braisc"]
-}
+"prettier": "@braisc/eslint-config/prettier"
 ```
 
-4. Create a `.babelrc.json` file in the root of your project's directory with this two presets, the second one only if you are using React:
-
-```json
-{
-  "presets": ["@babel/preset-env", "@babel/preset-react"]
-}
-```
-
-5. You can add two scripts to your `package.json` to lint and/or fix:
+Add scripts to lint and format:
 
 ```json
 "scripts": {
   "lint": "eslint .",
-  "lint:fix": "eslint . --fix"
-},
+  "lint:fix": "eslint . --fix",
+  "format": "prettier --write ."
+}
 ```
 
-6. Now you can manually lint your code by running `npm run lint` and fix all fixable issues with `npm run lint:fix`. You probably want your editor to do this though.
+## Notes
+
+- `eslint-plugin-react` and `eslint-plugin-jsx-a11y` don't officially support ESLint 10 yet. The config wraps them with `@eslint/compat` so they work, but npm prints a peer dependency warning on install. It's harmless.
+- Imports are resolved with `eslint-import-resolver-typescript`, so `tsconfig.json` paths work out of the box.
 
 ## With VS Code
 
-You need eslint installed globally to make it work nice with VSCode
+1. Install the [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) and [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) extensions.
+2. Add this to your `settings.json`:
 
-```
-npm install --global eslint
-```
-
-1. Install the [ESLint package](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
-2. Now we need to setup some VS Code settings via `Code/File` → `Preferences` → `Settings`. It's easier to enter these settings while editing the `settings.json` file, so click the `{}` icon in the top right corner:
-
-```js
-  // These are all my auto-save configs
+```jsonc
+// Format with Prettier on save
 "editor.formatOnSave": true,
-// turn it off for JS/JSX/TS, we will do this via eslint
-"[javascript]": {
-  "editor.formatOnSave": false
+"editor.defaultFormatter": "esbenp.prettier-vscode",
+// Apply ESLint fixes on save
+"editor.codeActionsOnSave": {
+  "source.fixAll.eslint": "explicit"
 },
-"[javascriptreact]": {
-  "editor.formatOnSave": false
-},
-"[typescript]": {
-  "editor.formatOnSave": false
-},
-// tell VSCode to autofix also TypeScript and html
 "eslint.validate": [
   "javascript",
   "javascriptreact",
   "typescript",
   "typescriptreact",
-  "html"
-],
-// tess ESlint to fix on filesave
-"editor.codeActionsOnSave": {
-  "source.fixAll.eslint": true
-},
-// Optional BUT IMPORTANT: If you have the prettier extension enabled for other languages like CSS and HTML, turn it off for JS/JSX/TS since we are doing it through Eslint already
-"prettier.disableLanguages": ["javascript", "typescript", "javascriptreact"],
+  "html",
+  "mdx"
+]
 ```
