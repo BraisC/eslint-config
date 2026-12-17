@@ -46,7 +46,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com:BraisC/eslint-config.git"
+    "url": "git+ssh://git@github.com/BraisC/eslint-config.git"
   },
   "scripts": {
     "lint": "eslint .",
