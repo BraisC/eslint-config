@@ -1,6 +1,6 @@
 {
   "name": "@braisc/eslint-config",
-  "version": "2.5.3",
+  "version": "3.0.0",
   "description": "BraisC custom eslint config",
   "type": "module",
   "main": "index.js",
